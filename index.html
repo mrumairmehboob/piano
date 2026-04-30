@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Piano 🎹</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      user-select: none;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      padding: 15px;
+    }
+   .piano-container {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(20, 20, 30, 0.8);
+      border-radius: 20px;
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+      padding: 25px 20px 30px;
+    }
+   .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+   .header h1 {
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+   .header p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+    }
+   .piano {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      height: 220px;
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 15px 10px 10px;
+      box-shadow: inset 0 -8px 15px rgba(0,0,0,0.6);
+    }
+   .key {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.05s ease;
+    }
+   .white {
+      width: 45px;
+      height: 100%;
+      background: linear-gradient(to bottom, #fff 0%, #eee 100%);
+      border: 1px solid #ccc;
+      border-radius: 0 0 6px 6px;
+      z-index: 1;
+      margin: 0 2px;
+      box-shadow: 0 5px 5px rgba(0,0,0,0.3);
+    }
+   .white:active, .white.active {
+      background: linear-gradient(to bottom, #ddd 0%, #ccc 100%);
+      transform: translateY(3px);
+      box-shadow: 0 2px 3px rgba(0,0,0,0.3);
+    }
+   .black {
+      width: 28px;
+      height: 60%;
+      background: linear-gradient(to bottom, #333 0%, #000 100%);
+      border-radius: 0 0 4px 4px;
+      z-index: 2;
+      margin: 0 -15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+    }
+   .black:active, .black.active {
+      background: linear-gradient(to bottom, #222 0%, #000 100%);
+      transform: translateY(3px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+   .key-label {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+   .white .key-label { color: #666; }
+   .black .key-label { color: #aaa; bottom: 6px; }
+   .volume {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #fff;
+    }
+   .volume input {
+      width: 150px;
+      accent-color: #8b5cf6;
+    }
+  </style>
+</head>
+<body>
+  <div class="piano-container">
+    <div class="header">
+      <h1>Real Piano 🎹</h1>
+      <p>Tap keys for real piano sound + haptic feedback</p>
+    </div>
+    <div class="piano" id="piano"></div>
+    <div class="volume">
+      <span>🔈</span>
+      <input type="range" id="volume" min="0" max="1" step="0.1" value="0.7">
+      <span>🔊</span>
+    </div>
+  </div>
+
+  <script>
+    const NOTES = [
+      { note: 'C4', key: 'A', type: 'white', freq: 261.63 },
+      { note: 'C#4', key: 'W', type: 'black', freq: 277.18 },
+      { note: 'D4', key: 'S', type: 'white', freq: 293.66 },
+      { note: 'D#4', key: 'E', type: 'black', freq: 311.13 },
+      { note: 'E4', key: 'D', type: 'white', freq: 329.63 },
+      { note: 'F4', key: 'F', type: 'white', freq: 349.23 },
+      { note: 'F#4', key: 'T', type: 'black', freq: 369.99 },
+      { note: 'G4', key: 'G', type: 'white', freq: 392.00 },
+      { note: 'G#4', key: 'Y', type: 'black', freq: 415.30 },
+      { note: 'A4', key: 'H', type: 'white', freq: 440.00 },
+      { note: 'A#4', key: 'U', type: 'black', freq: 466.16 },
+      { note: 'B4', key: 'J', type: 'white', freq: 493.88 },
+      { note: 'C5', key: 'K', type: 'white', freq: 523.25 },
+      { note: 'C#5', key: 'O', type: 'black', freq: 554.37 },
+      { note: 'D5', key: 'L', type: 'white', freq: 587.33 },
+      { note: 'D#5', key: 'P', type: 'black', freq: 622.25 },
+      { note: 'E5', key: ';', type: 'white', freq: 659.25 }
+    ];
+
+    const piano = document.getElementById('piano');
+    const volumeSlider = document.getElementById('volume');
+    let audioContext = null;
+    let volume = 0.7;
+
+    // FIX: Haptic vibration
+    function vibrate() {
+      if (navigator.vibrate) navigator.vibrate(20);
+    }
+
+    // FIX: Real piano sound using Web Audio API - no external files needed
+    function playNote(frequency) {
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      // Real piano sound: Multiple harmonics
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(frequency, now);
+      
+      // ADSR Envelope for piano feel
+      gainNode.gain.setValueAtTime(0, now);
+      gainNode.gain.linearRampToValueAtTime(volume, now + 0.01); // Attack
+      gainNode.gain.exponentialRampToValueAtTime(volume * 0.3, now + 0.4); // Decay
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.5); // Release
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.start(now);
+      oscillator.stop(now + 1.5);
+    }
+
+    // Create piano keys
+    NOTES.forEach(noteObj => {
+      const key = document.createElement('div');
+      key.className = `key ${noteObj.type}`;
+      key.dataset.note = noteObj.note;
+      key.dataset.freq = noteObj.freq;
+      key.innerHTML = `<div class="key-label">${noteObj.key}</div>`;
+      
+      key.addEventListener('mousedown', () => playKey(key));
+      key.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        playKey(key);
+      });
+      
+      piano.appendChild(key);
+    });
+
+    function playKey(keyEl) {
+      const freq = parseFloat(keyEl.dataset.freq);
+      playNote(freq);
+      vibrate();
+      
+      keyEl.classList.add('active');
+      setTimeout(() => keyEl.classList.remove('active'), 100);
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const key = e.key.toUpperCase();
+      const noteObj = NOTES.find(n => n.key === key);
+      if (noteObj) {
+        const keyEl = document.querySelector(`[data-note="${noteObj.note}"]`);
+        playKey(keyEl);
+      }
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      volume = parseFloat(e.target.value);
+    });
+  </script>
+</body>
+</html>
